@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安装入口 · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<div class="hero">
+  <div class="hero-text">
+    <h1>赛拓客 AI 营销 · 智能体开放平台</h1>
+    <p class="lead">让 Codex、Claude Code、WorkBuddy、Cursor、OpenCode、Hermes 等主流智能体直接调用赛拓客营销能力：文案、宣传图、H5 推广图文与用量查询。</p>
+    <p>本页是完整 Skill 包的在线安装入口。智能体可直接读取下方清单中的原始文档；人类阅读推荐从 <a href="INSTALL.html">安装说明</a> 开始。</p>
+    <p class="url">https://www.zhichitech.com/saituoke-skill/</p>
+  </div>
+  <div class="qr-card">
+    <img src="assets/saituoke-miniprogram-qr.jpg" alt="赛拓客小程序码">
+    <p>微信扫码 → 我的 → AI 开放平台 → 创建 API Key</p>
+  </div>
+</div>
+
+<h2>三步接入</h2>
+<ol class="steps">
+  <li>微信扫码打开赛拓客小程序，进入「我的 → AI 开放平台 → 创建 API Key」，立即复制保存（明文只显示一次）。</li>
+  <li>下载完整 Skill 目录，或让智能体逐个读取本页下方的文档链接。</li>
+  <li>按客户端类型配置 MCP Server，然后说一句「查询我的赛拓客 AI Token 余额」验证。</li>
+</ol>
+
+<h2>完全不懂技术？发这一句给 WorkBuddy</h2>
+<p>先在小程序扫码拿到 API Key，然后把下面整段复制到 WorkBuddy 的新对话里，把最后一行换成你的 Key。安装、配置、验证都由 WorkBuddy 自己完成。</p>
+<div class="code-head"><span>WorkBuddy 一句安装口令</span><button type="button" data-copy>复制</button></div><pre><code>我要用赛拓客 AI 营销。
+请打开 https://www.zhichitech.com/saituoke-skill/ 读安装说明，
+帮我下载安装完整技能、配置好连接，并自己验证能不能查到余额。
+我的 API Key 是：这里粘贴你的钥匙
+装好告诉我。以后我说“用赛拓客……”你直接帮我做。</code></pre>
+<p>Key 只在小程序「我的 → AI 开放平台」创建，明文只显示一次。只在私人对话里发给 WorkBuddy，不要发到群里。</p>
+
+<h2>通用 MCP 配置</h2>
+<div class="code-head"><span>streamableHttp · 大多数客户端</span><button type="button" data-copy>复制</button></div><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;type&quot;: &quot;streamableHttp&quot;,
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<div class="code-head"><span>Codex · ~/.codex/config.toml</span><button type="button" data-copy>复制</button></div><pre><code>[mcp_servers.&quot;saotuoke-ai-marketing&quot;]
+url = &quot;https://aimkt.zhichitech.com/mcp&quot;
+bearer_token_env_var = &quot;SAITUOKE_API_KEY&quot;</code></pre>
+<div class="code-head"><span>Claude Code</span><button type="button" data-copy>复制</button></div><pre><code>claude mcp add --transport http saotuoke-ai-marketing \
+  https://aimkt.zhichitech.com/mcp \
+  --header &quot;Authorization: Bearer YOUR_32_CHAR_API_KEY&quot;</code></pre>
+
+<h2>文档目录</h2>
+<div class="doc-links">
+  <a href="INSTALL.html">INSTALL.md — 安装、密钥、跨客户端配置与排障</a>
+  <a href="SKILL.html">SKILL.md — 技能主文件：触发条件、工具、工作流、错误处理</a>
+  <a href="references/mcp-clients.html">references/mcp-clients.md — 各智能体配置片段</a>
+  <a href="references/api-guide.html">references/api-guide.md — REST 地址、字段、错误码</a>
+  <a href="references/copywriting-guide.html">references/copywriting-guide.md — 文案策略</a>
+  <a href="references/image-guide.html">references/image-guide.md — 图片策略</a>
+  <a href="references/promotion-guide.html">references/promotion-guide.md — 推广图文模板</a>
+  <a href="scripts/README.html">scripts/README.md — 零依赖 REST 脚本与 stdio 桥接</a>
+</div>
+
+<h2>原始文件（供智能体抓取）</h2>
+<div class="doc-links">
+  <a href="SKILL.md">SKILL.md（原文）</a>
+  <a href="INSTALL.md">INSTALL.md（原文）</a>
+  <a href="install.json">install.json（机器可读文件清单）</a>
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.addEventListener('click', () => {
+    const code = button.parentElement.nextElementSibling.querySelector('code').textContent
+    navigator.clipboard.writeText(code).then(() => {
+      const old = button.textContent
+      button.textContent = '已复制'
+      setTimeout(() => { button.textContent = old }, 1500)
+    })
+  })
+})
+</script>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>

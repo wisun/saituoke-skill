@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcp-clients · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="../index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<article><h1 id="各客户端接入配置">各客户端接入配置</h1>
+<p>赛拓客 MCP Server：<code>https://aimkt.zhichitech.com/mcp</code>，Streamable HTTP，鉴权头 <code>Authorization: Bearer &lt;API_KEY&gt;</code>。</p>
+<p>完整 Skill 包在线地址：<code>https://www.zhichitech.com/saituoke-skill/</code>，智能体可直接从该地址读取本文件和其他原始文档。</p>
+<p>所有配置中的 <code>YOUR_32_CHAR_API_KEY</code> 替换为小程序「我的 → AI 开放平台」创建的 32 位 Key。扫码图片见 <code>assets/saituoke-miniprogram-qr.jpg</code>。</p>
+<p><strong>通用规则</strong>：客户端支持自定义 HTTP 请求头时直连；不支持时改用本包 <code>scripts/node/mcp-stdio-bridge.mjs</code> 的 stdio 配置。工具调用失败先查 Key、再查 <code>type</code>/<code>transport</code> 字段。</p>
+<h2 id="WorkBuddy">WorkBuddy</h2>
+<p>优先安装本仓库 <code>workbuddy-connector</code> Connector，授权表单粘贴 Key 即可。</p>
+<p>手动配置 MCP 时编辑 <code>~/.workbuddy/mcp.json</code>，合并到 <code>mcpServers</code>：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;type&quot;: &quot;streamableHttp&quot;,
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; },
+      &quot;timeout&quot;: 30000
+    }
+  }
+}</code></pre>
+<p>保存后在连接器管理页信任新服务器。Connector 目录里的 Skill 会随连接器一起加载。</p>
+<h2 id="Codex">Codex</h2>
+<p>编辑 <code>~/.codex/config.toml</code>，用环境变量传递 Key，避免明文落盘：</p>
+<pre><code class="language-toml">[mcp_servers.&quot;saotuoke-ai-marketing&quot;]
+url = &quot;https://aimkt.zhichitech.com/mcp&quot;
+bearer_token_env_var = &quot;SAITUOKE_API_KEY&quot;</code></pre>
+<p>启动终端前设置：</p>
+<pre><code class="language-bash">export SAITUOKE_API_KEY='你的32位Key'</code></pre>
+<p><code>bearer_token_env_var</code> 让 Codex 自动发送 <code>Authorization: Bearer &lt;环境变量值&gt;</code>。IDE 扩展里也可以选择 Streamable HTTP 并填 URL 与鉴权头。验证：<code>codex mcp list</code>，TUI 里用 <code>/mcp</code> 查看工具。</p>
+<h2 id="Claude-Code">Claude Code</h2>
+<p>命令行：</p>
+<pre><code class="language-bash">claude mcp add --transport http saotuoke-ai-marketing \
+  https://aimkt.zhichitech.com/mcp \
+  --header &quot;Authorization: Bearer YOUR_32_CHAR_API_KEY&quot;</code></pre>
+<p>项目级 <code>.mcp.json</code> 或用户级 <code>~/.claude.json</code>：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p><code>type</code> 必须是 <code>http</code>（<code>streamable-http</code> 是等价别名）。只有 <code>url</code> 没有 <code>type</code> 会被当成 stdio 并跳过。验证：<code>claude mcp list</code>。</p>
+<h2 id="OpenCode">OpenCode</h2>
+<p>编辑 <code>~/.config/opencode/opencode.json</code>（或项目 <code>opencode.jsonc</code>）：</p>
+<pre><code class="language-json">{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;mcp&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;type&quot;: &quot;remote&quot;,
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;oauth&quot;: false,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer {env:SAITUOKE_API_KEY}&quot; },
+      &quot;enabled&quot;: true
+    }
+  }
+}</code></pre>
+<p><code>{env:SAITUOKE_API_KEY}</code> 从环境变量读取，避免 Key 写进配置文件。设置 <code>oauth: false</code> 防止客户端把 401 误判为需要 OAuth 登录。验证：<code>opencode mcp list</code>。</p>
+<h2 id="Hermes">Hermes</h2>
+<p>编辑 <code>~/.hermes/config.yaml</code>：</p>
+<pre><code class="language-yaml">mcp_servers:
+  saotuoke-ai-marketing:
+    url: &quot;https://aimkt.zhichitech.com/mcp&quot;
+    headers:
+      Authorization: &quot;Bearer ${env:SAITUOKE_API_KEY}&quot;
+    enabled: true
+    timeout: 120</code></pre>
+<p>修改后用 <code>/reload-mcp</code> 重新加载。工具名形如 <code>mcp_saotuoke_ai_marketing_ai_copywriting</code>。Hermes 也支持 stdio 桥接：<code>command: &quot;node&quot;</code>，<code>args: [&quot;/绝对路径/scripts/node/mcp-stdio-bridge.mjs&quot;]</code>，<code>env: { SAITUOKE_API_KEY: &quot;...&quot; }</code>。</p>
+<h2 id="Cursor">Cursor</h2>
+<p>编辑 <code>~/.cursor/mcp.json</code>（全局）或项目 <code>.cursor/mcp.json</code>：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p>如果当前 Cursor 版本不接受 <code>headers</code>，改用 stdio 桥接配置。调试：输出面板选择「MCP Logs」。</p>
+<h2 id="Gemini-CLI">Gemini CLI</h2>
+<p>编辑 <code>~/.gemini/settings.json</code>：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;httpUrl&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p>不同版本字段名可能是 <code>url</code> 或 <code>httpUrl</code>；以客户端报错提示为准，失败时改用桥接。</p>
+<h2 id="Windsurf-Cline-Continue-等-IDE-插件">Windsurf / Cline / Continue 等 IDE 插件</h2>
+<p>先尝试通用 JSON：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p>插件配置文件位置由客户端决定（如 Windsurf 的 <code>~/.codeium/windsurf/mcp_config.json</code>）。字段不支持 <code>headers</code> 时一律用桥接：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/绝对路径/saotuoke-ai-marketing/scripts/node/mcp-stdio-bridge.mjs&quot;],
+      &quot;env&quot;: { &quot;SAITUOKE_API_KEY&quot;: &quot;YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<h2 id="OpenClaw-及其他智能体">OpenClaw 及其他智能体</h2>
+<p>客户端有 MCP 配置界面时，选择 Streamable HTTP / Remote，填 URL <code>https://aimkt.zhichitech.com/mcp</code>，鉴权头 <code>Authorization: Bearer &lt;API_KEY&gt;</code>。</p>
+<p>只能配置本地命令时，用上面的 stdio 桥接。完全没有 MCP 时，直接执行 <code>scripts/node/saituoke.js</code> 或 <code>scripts/python/saituoke.py</code> 调用 REST API，见 <a href="../scripts/README.html">scripts/README.md</a>。</p>
+<h2 id="常见问题">常见问题</h2>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>排查</th></tr></thead><tbody><tr><td>工具列表为空</td><td>先配置 MCP，再装 Skill；两者独立</td></tr><tr><td>报 <code>url but no type</code></td><td>Claude Code 的 JSON 缺 <code>&quot;type&quot;: &quot;http&quot;</code></td></tr><tr><td>40101 / 40102</td><td>Key 复制错误或已撤销，回小程序重新创建</td></tr><tr><td>连接超时</td><td>确认网络可访问 <code>aimkt.zhichitech.com</code>，代理未拦截</td></tr><tr><td>超时发生在图片生成</td><td>单次工具调用很快，图片是异步任务；用任务状态工具轮询</td></tr><tr><td>想换 Key</td><td>小程序重新生成后，同步更新所有客户端配置并重启</td></tr></tbody></table></div></article>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>

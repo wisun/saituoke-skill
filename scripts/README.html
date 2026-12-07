@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>README · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="../index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<article><h1 id="零依赖-REST-脚本">零依赖 REST 脚本</h1>
+<p>客户端不支持 MCP 时，用这些脚本直接调用赛拓客 Open API。只依赖 Node.js 18+ 或 Python 3 标准库，不安装第三方包。</p>
+<h2 id="配置密钥">配置密钥</h2>
+<p>API Key 在小程序「我的 → AI 开放平台」创建，扫码图片见 <code>../assets/saituoke-miniprogram-qr.jpg</code>。</p>
+<pre><code class="language-bash">export SAITUOKE_API_KEY='你的32位Key'
+# 可选，默认 https://aimkt.zhichitech.com/open/v1
+export SAITUOKE_API_BASE='https://aimkt.zhichitech.com/open/v1'</code></pre>
+<p>脚本也接受 <code>--api-key</code> 和 <code>--base-url</code> 参数，并按顺序读取 <code>--env-file</code>、当前目录 <code>.env</code>、<code>~/.config/saituoke/.env</code>、<code>~/.env</code>。不要把包含真实 Key 的 <code>.env</code> 提交到 Git。</p>
+<h2 id="命令">命令</h2>
+<pre><code class="language-bash"># 账户与能力
+node scripts/node/saituoke.js me
+node scripts/node/saituoke.js usage
+node scripts/node/saituoke.js capabilities
+python3 scripts/python/saituoke.py usage
+
+# 营销文案（消耗 Token）
+node scripts/node/saituoke.js copywriting '{&quot;product_name&quot;:&quot;海南热带果干&quot;,&quot;product_description&quot;:&quot;低温烘干果干&quot;,&quot;count&quot;:2}'
+
+# 图片任务（消耗 Token）
+node scripts/node/saituoke.js image '{&quot;prompt&quot;:&quot;产品静物摄影，不在图中生成文字&quot;,&quot;aspect_ratio&quot;:&quot;4:5&quot;}'
+node scripts/node/saituoke.js task TASK_ID
+node scripts/node/saituoke.js task TASK_ID --result
+
+# 上传参考图，返回可传给 reference_images / image_url 的 COS URL
+node scripts/node/saituoke.js upload ./reference.png
+
+# 推广图文（可能消耗 Token）
+node scripts/node/saituoke.js promotion '{&quot;product_name&quot;:&quot;海南热带果干&quot;,&quot;product_description&quot;:&quot;低温烘干果干&quot;,&quot;template_id&quot;:&quot;template-01&quot;,&quot;content&quot;:{&quot;title&quot;:&quot;企业礼赠方案&quot;}}'</code></pre>
+<p>Python 版本命令与参数完全一致：</p>
+<pre><code class="language-bash">python3 scripts/python/saituoke.py me
+python3 scripts/python/saituoke.py copywriting '{&quot;product_name&quot;:&quot;...&quot;,&quot;product_description&quot;:&quot;...&quot;}'</code></pre>
+<p><code>--input params.json</code> 可从文件读取 JSON 请求体，<code>--idempotency-key stable-key</code> 用于重试同一笔业务请求。所有成功输出是 JSON，失败时向 stderr 输出 <code>{ &quot;ok&quot;: false, &quot;code&quot;: ..., &quot;message&quot;: ..., &quot;request_id&quot;: ... }</code> 并以非零状态退出。脚本不打印密钥。</p>
+<h2 id="完整推广流程-无-MCP">完整推广流程（无 MCP）</h2>
+<pre><code class="language-bash">export SAITUOKE_API_KEY='...'
+node scripts/node/saituoke.js capabilities
+node scripts/node/saituoke.js usage
+node scripts/node/saituoke.js copywriting '{&quot;product_name&quot;:&quot;...&quot;,&quot;product_description&quot;:&quot;...&quot;,&quot;count&quot;:2}' &gt; copy.json
+node scripts/node/saituoke.js image '{&quot;prompt&quot;:&quot;...&quot;}' &gt; image-task.json
+# 从 image-task.json 读取 task_id，每 3-5 秒查一次
+node scripts/node/saituoke.js task &quot;$TASK_ID&quot;
+node scripts/node/saituoke.js task &quot;$TASK_ID&quot; --result &gt; image-result.json
+# 从 image-result.json 读取 url，放入 content.cover
+node scripts/node/saituoke.js promotion '{&quot;product_name&quot;:&quot;...&quot;,&quot;product_description&quot;:&quot;...&quot;,&quot;content&quot;:{&quot;cover&quot;:&quot;稳定URL&quot;}}'</code></pre>
+<h2 id="stdio-Streamable-HTTP-桥接">stdio → Streamable HTTP 桥接</h2>
+<p>只支持 stdio MCP 的客户端用 <code>node/scripts/mcp-stdio-bridge.mjs</code>。它把客户端的 JSON-RPC 消息转发到远程 MCP Server，从环境变量读取 API Key，不需要任何 npm 依赖。</p>
+<pre><code class="language-bash">export SAITUOKE_API_KEY='你的32位Key'
+node scripts/node/mcp-stdio-bridge.mjs</code></pre>
+<p>客户端配置示例：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/绝对路径/saotuoke-ai-marketing/scripts/node/mcp-stdio-bridge.mjs&quot;],
+      &quot;env&quot;: { &quot;SAITUOKE_API_KEY&quot;: &quot;YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p>可选环境变量：<code>SAITUOKE_MCP_URL</code>（默认 <code>https://aimkt.zhichitech.com/mcp</code>）、<code>SAITUOKE_MCP_TIMEOUT</code>（毫秒，默认 300000）。桥接程序把远程响应原样写回 stdout，不打印密钥。</p></article>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>api-guide · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="../index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<article><h1 id="API-指南">API 指南</h1>
+<h2 id="获取-API-Key">获取 API Key</h2>
+<p>微信扫码打开赛拓客小程序（图片：<code>assets/saituoke-miniprogram-qr.jpg</code>），进入 <strong>我的 → AI 开放平台 → 创建 API Key</strong>。明文只在创建或重新生成时显示一次。</p>
+<h2 id="两种入口">两种入口</h2>
+<div class="table-wrap"><table><thead><tr><th>入口</th><th>地址</th><th>认证</th></tr></thead><tbody><tr><td>MCP（首选）</td><td><code>https://aimkt.zhichitech.com/mcp</code></td><td><code>Authorization: Bearer &lt;API_KEY&gt;</code></td></tr><tr><td>REST</td><td><code>https://aimkt.zhichitech.com/open/v1</code></td><td><code>Authorization: Bearer &lt;API_KEY&gt;</code></td></tr></tbody></table></div>
+<p>MCP 使用 Streamable HTTP。各客户端配置见 <a href="mcp-clients.html">mcp-clients.md</a>。REST 客户端可运行 <code>scripts/</code> 下的零依赖脚本。</p>
+<p>禁止在 URL、Query 参数或请求正文中传递 API Key。禁止提交 <code>user_id</code>；用户身份完全由 API Key 确定。</p>
+<h2 id="REST-接口">REST 接口</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>用途</th><th>消耗 Token</th></tr></thead><tbody><tr><td>GET</td><td><code>/me</code></td><td>当前用户与资源概况</td><td>否</td></tr><tr><td>GET</td><td><code>/capabilities</code></td><td>实际启用的开放能力</td><td>否</td></tr><tr><td>GET</td><td><code>/usage</code></td><td>Token 钱包、权威流水、调用统计</td><td>否</td></tr><tr><td>POST</td><td><code>/files/images</code></td><td>上传参考图到腾讯 COS（multipart，字段 <code>file</code>，单图 ≤ 10 MB）</td><td>否</td></tr><tr><td>POST</td><td><code>/ai/copywriting</code></td><td>生成营销文案</td><td>是</td></tr><tr><td>POST</td><td><code>/ai/image/generate</code></td><td>提交图片生成任务</td><td>是</td></tr><tr><td>POST</td><td><code>/ai/video/generate</code></td><td>提交视频生成任务（能力开放时）</td><td>是</td></tr><tr><td>POST</td><td><code>/ai/promotion/create</code></td><td>创建 H5 推广图文</td><td>可能消耗</td></tr><tr><td>GET</td><td><code>/tasks/{task_id}</code></td><td>查询任务状态</td><td>否</td></tr><tr><td>GET</td><td><code>/tasks/{task_id}/result</code></td><td>成功任务的稳定结果 URL</td><td>否</td></tr></tbody></table></div>
+<p>默认限流：每个 API Key 每分钟 60 次。</p>
+<h2 id="MCP-工具与-REST-映射">MCP 工具与 REST 映射</h2>
+<div class="table-wrap"><table><thead><tr><th>MCP Tool</th><th>对应 REST API</th></tr></thead><tbody><tr><td><code>get_capabilities</code></td><td><code>GET /capabilities</code></td></tr><tr><td><code>get_account_usage</code></td><td><code>GET /usage</code></td></tr><tr><td><code>ai_copywriting</code></td><td><code>POST /ai/copywriting</code></td></tr><tr><td><code>ai_image_generate</code></td><td><code>POST /ai/image/generate</code></td></tr><tr><td><code>ai_image_task_status</code></td><td><code>GET /tasks/{id}</code> 或 <code>/result</code></td></tr><tr><td><code>ai_video_generate</code></td><td><code>POST /ai/video/generate</code></td></tr><tr><td><code>ai_promotion_create</code></td><td><code>POST /ai/promotion/create</code></td></tr><tr><td><code>ai_task_status</code></td><td><code>GET /tasks/{id}</code></td></tr></tbody></table></div>
+<h2 id="响应结构">响应结构</h2>
+<pre><code class="language-json">{ &quot;code&quot;: 0, &quot;message&quot;: &quot;success&quot;, &quot;data&quot;: {}, &quot;request_id&quot;: &quot;...&quot; }</code></pre>
+<p>业务成功的判定：<strong>HTTP 2xx 且 <code>code === 0</code></strong>。失败时保留 <code>request_id</code> 便于排障。查询成功一般为 200，创建任务或内容为 201。</p>
+<h2 id="错误码">错误码</h2>
+<div class="table-wrap"><table><thead><tr><th>code</th><th>HTTP</th><th>含义</th><th>处理</th></tr></thead><tbody><tr><td><code>40001</code></td><td>400</td><td>参数错误</td><td>检查必填字段、长度和取值，只重试一次</td></tr><tr><td><code>40101</code></td><td>401</td><td>API Key 无效</td><td>检查 Key 是否复制完整</td></tr><tr><td><code>40102</code></td><td>401</td><td>API Key 已撤销</td><td>重新创建并更新客户端配置</td></tr><tr><td><code>40201</code></td><td>402</td><td>AI Token 余额不足</td><td>停止生成，引导用户充值</td></tr><tr><td><code>40301</code></td><td>403</td><td>账户不可用或无权限</td><td>检查用户状态</td></tr><tr><td><code>40901</code></td><td>409</td><td>任务未完成或幂等冲突</td><td>查询任务状态，检查幂等参数</td></tr><tr><td><code>42901</code></td><td>429</td><td>请求频率超限</td><td>等待下一分钟窗口，不并发重试</td></tr><tr><td><code>50001</code></td><td>500/502/503</td><td>内部或上游异常</td><td>保存 <code>request_id</code>，稍后重试</td></tr><tr><td><code>50100</code></td><td>501</td><td>当前能力未开放</td><td>以 <code>get_capabilities</code> 为准</td></tr></tbody></table></div>
+<h2 id="幂等和重试">幂等和重试</h2>
+<p>写操作携带 <code>Idempotency-Key</code>（≤ 128 字符）：同一业务请求重试必须复用同一值，不同业务操作不能复用，同一 Key 不能配合不同参数。网络超时不代表任务没创建；图片或视频提交超时后先按幂等 Key 或任务 ID 查询，避免重复扣费。</p>
+<p>异步任务状态：<code>pending</code>、<code>processing</code>、<code>succeeded</code>、<code>failed</code>、<code>cancelled</code>。图片任务每 3 至 5 秒查询一次，最多等 10 分钟；成功后用 <code>/result</code> 的稳定 URL，不用上游临时地址。</p>
+<h2 id="参考图">参考图</h2>
+<p>REST 客户端先用 <code>POST /files/images</code>（multipart 字段 <code>file</code>）把本地图片上传到赛拓客 COS，再把返回的 <code>data.url</code> 传入图片生成的 <code>reference_images</code> 或视频生成的 <code>image_url</code>。不传图片时仍可纯提示词生成。图片结果已转存到赛拓客对象存储，可直接用于推广图文 <code>content.cover</code>。</p></article>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "赛拓客 AI 营销"
+  short_description: "生成营销文案、宣传图片和 H5 推广图文，查询赛拓客 AI 用量。"
+  default_prompt: "使用赛拓客 AI 开放平台，根据用户提供的真实产品资料生成营销内容。先用 get_account_usage 检查 Token 余额，实际生成前确认用户授权；生成图片后轮询任务，成功后用稳定 URL 制作推广图文。"

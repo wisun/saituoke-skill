@@ -1,0 +1,41 @@
+{
+  "name": "saotuoke-ai-marketing",
+  "version": "1.1.0",
+  "base_url": "https://www.zhichitech.com/saituoke-skill",
+  "entry": "SKILL.md",
+  "install_guide": "INSTALL.md",
+  "client_matrix": "references/mcp-clients.md",
+  "api_key": "微信扫码打开赛拓客小程序 → 我的 → AI 开放平台 → 创建 API Key",
+  "ai_install_prompt": "我要用赛拓客 AI 营销。请打开 https://www.zhichitech.com/saituoke-skill/ 读安装说明，帮我下载安装完整技能、配置好连接，并自己验证能不能查到余额。我的 API Key 是：<用户粘贴>。装好告诉我。以后我说“用赛拓客……”你直接帮我做。",
+  "mcp": {
+    "url": "https://aimkt.zhichitech.com/mcp",
+    "transport": "streamableHttp",
+    "authorization": "Bearer <API_KEY>"
+  },
+  "files": [
+    "agents/openai.yaml",
+    "assets/saituoke-miniprogram-qr.jpg",
+    "assets/site.css",
+    "index.html",
+    "INSTALL.html",
+    "INSTALL.md",
+    "package.json",
+    "references/api-guide.html",
+    "references/api-guide.md",
+    "references/copywriting-guide.html",
+    "references/copywriting-guide.md",
+    "references/image-guide.html",
+    "references/image-guide.md",
+    "references/mcp-clients.html",
+    "references/mcp-clients.md",
+    "references/promotion-guide.html",
+    "references/promotion-guide.md",
+    "scripts/node/mcp-stdio-bridge.mjs",
+    "scripts/node/saituoke.js",
+    "scripts/python/saituoke.py",
+    "scripts/README.html",
+    "scripts/README.md",
+    "SKILL.html",
+    "SKILL.md"
+  ]
+}

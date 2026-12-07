@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>image-guide · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="../index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<article><h1 id="图片指南">图片指南</h1>
+<p>提示词应描述主体、场景、构图、光线、配色、质感和画面比例。宣传图默认不在画面中生成文字，避免伪造 Logo、证书、产品包装或名人背书。</p>
+<p><code>ai_image_generate</code> 每次生成一张图片并返回任务 ID。轮询任务时保持低频；成功后使用结果接口取得已转存到赛拓客对象存储的稳定 URL。失败后先检查错误，不盲目重复提交，否则可能重复消耗资源。</p>
+<p>需要基于用户图片创作时，先通过开放 API <code>POST /files/images</code> 上传到腾讯 COS，再把返回 URL 放进 <code>reference_images</code>；视频任务可将同一 URL 作为 <code>image_url</code> 传给 <code>ai_video_generate</code>。参考图是可选项，用户未提供图片时不要阻止纯提示词生成。</p></article>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>

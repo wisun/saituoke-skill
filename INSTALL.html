@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INSTALL · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<article><h1 id="安装赛拓客-AI-营销技能包">安装赛拓客 AI 营销技能包</h1>
+<p>适用于 Codex、Claude Code、WorkBuddy、Cursor、OpenCode、Hermes、OpenClaw、Gemini CLI 及其他支持 MCP 或可执行脚本的智能体。</p>
+<h2 id="1-安装完整目录">1. 安装完整目录</h2>
+<p>在线安装入口：<code>https://www.zhichitech.com/saituoke-skill/</code>。让客户端读取该地址下的完整目录；<code>install.json</code> 列出了全部文件与用途。客户端不能自动下载目录时，逐个读取：</p>
+<pre><code class="language-text">https://www.zhichitech.com/saituoke-skill/SKILL.md
+https://www.zhichitech.com/saituoke-skill/INSTALL.md
+https://www.zhichitech.com/saituoke-skill/install.json
+https://www.zhichitech.com/saituoke-skill/references/mcp-clients.md
+https://www.zhichitech.com/saituoke-skill/references/api-guide.md
+https://www.zhichitech.com/saituoke-skill/scripts/README.md</code></pre>
+<p>本地部署时请让客户端下载并保存<strong>整个目录</strong>，不要只保存 <code>SKILL.md</code>。目录结构必须保持：</p>
+<pre><code class="language-text">saotuoke-ai-marketing/
+├── SKILL.md
+├── INSTALL.md
+├── package.json
+├── agents/openai.yaml
+├── assets/saituoke-miniprogram-qr.jpg
+├── references/
+│   ├── api-guide.md
+│   ├── mcp-clients.md
+│   ├── copywriting-guide.md
+│   ├── image-guide.md
+│   └── promotion-guide.md
+└── scripts/
+    ├── README.md
+    ├── node/
+    │   ├── mcp-stdio-bridge.mjs
+    │   └── saituoke.js
+    └── python/saituoke.py</code></pre>
+<p>常见安装位置：</p>
+<div class="table-wrap"><table><thead><tr><th>客户端</th><th>Skill 目录</th></tr></thead><tbody><tr><td>Codex</td><td><code>~/.codex/skills/saotuoke-ai-marketing</code></td></tr><tr><td>Claude Code</td><td><code>~/.claude/skills/saotuoke-ai-marketing</code></td></tr><tr><td>WorkBuddy</td><td>安装本仓库的 <code>workbuddy-connector</code> Connector，自带 Skill</td></tr><tr><td>OpenCode</td><td><code>~/.config/opencode/skills/saotuoke-ai-marketing</code> 或项目 <code>.opencode/skills/</code></td></tr><tr><td>Hermes</td><td><code>~/.hermes/skills/saotuoke-ai-marketing</code></td></tr><tr><td>OpenClaw</td><td>客户端设置中支持的 skill / knowledge 目录</td></tr><tr><td>其他</td><td>各自设置中的 skill、rules 或 knowledge 目录</td></tr></tbody></table></div>
+<p>客户端不能自动下载目录时，逐个读取并写入上述文件。缺少 <code>references/</code> 或 <code>scripts/</code> 时，智能体仍能工作，但无法处理跨客户端配置和无 MCP 场景。</p>
+<h2 id="2-创建-API-Key">2. 创建 API Key</h2>
+<p>用微信扫码打开赛拓客小程序：</p>
+<p><img src="assets/saituoke-miniprogram-qr.jpg" alt="赛拓客小程序码" loading="lazy"></p>
+<p>图片打不开时，用系统看图工具打开 <code>assets/saituoke-miniprogram-qr.jpg</code>（原始文件：<code>docs/赛拓客-小程序二维码.jpg</code>）。</p>
+<p>进入：</p>
+<pre><code class="language-text">我的 → AI 开放平台 → 创建 API Key</code></pre>
+<p>API Key 是 32 位字母数字字符串，明文只在创建或重新生成成功时显示一次。复制后放进客户端配置。不要粘贴到聊天记录、脚本源码或 Git 仓库。</p>
+<h2 id="3-配置-MCP-Server-推荐">3. 配置 MCP Server（推荐）</h2>
+<p>服务端地址：</p>
+<pre><code class="language-text">https://aimkt.zhichitech.com/mcp</code></pre>
+<p>传输方式：Streamable HTTP。鉴权：<code>Authorization: Bearer &lt;API_KEY&gt;</code>。</p>
+<p>通用配置（多数现代客户端）：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;type&quot;: &quot;streamableHttp&quot;,
+      &quot;url&quot;: &quot;https://aimkt.zhichitech.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p>各客户端的字段写法不同，直接复制 <a href="references/mcp-clients.html">各客户端接入</a> 中对应片段。</p>
+<p>客户端只支持 stdio MCP 时，用内置桥接脚本，把 Key 放进环境变量：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;saotuoke-ai-marketing&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/绝对路径/saotuoke-ai-marketing/scripts/node/mcp-stdio-bridge.mjs&quot;],
+      &quot;env&quot;: { &quot;SAITUOKE_API_KEY&quot;: &quot;YOUR_32_CHAR_API_KEY&quot; }
+    }
+  }
+}</code></pre>
+<p>脚本只依赖 Node.js 18+，不安装第三方包。Key 从环境变量读取，不写入任何配置文件以外的位置。</p>
+<h2 id="4-安装-WorkBuddy-Connector">4. 安装 WorkBuddy Connector</h2>
+<ol><li>扫码打开赛拓客小程序，进入 <strong>我的 → AI 开放平台</strong> 创建 API Key。</li><li>在 WorkBuddy 安装「赛拓客 AI 营销」Connector（目录：<code>workbuddy-connector</code>）。</li><li>授权表单粘贴 API Key，点击连接。</li><li>连接后先问一句「查询我的赛拓客 AI Token 余额」验证。</li></ol>
+<h2 id="5-验证安装">5. 验证安装</h2>
+<p>对智能体说：</p>
+<pre><code class="language-text">用赛拓客查询我的账户和 AI Token 余额</code></pre>
+<p>预期依次调用 <code>get_capabilities</code> 和 <code>get_account_usage</code>，返回账户信息、余额和调用统计。能返回余额说明 Key、网络和 MCP 连接全部正常。</p>
+<p>没有 MCP 时，直接运行脚本验证：</p>
+<pre><code class="language-bash">export SAITUOKE_API_KEY='你的32位Key'
+node scripts/node/saituoke.js me
+python3 scripts/python/saituoke.py me</code></pre>
+<h2 id="6-无-MCP-客户端">6. 无 MCP 客户端</h2>
+<p>任何能执行 Node.js 或 Python 的智能体都能直接用零依赖脚本调用 REST API，完成文案、图片、任务轮询和推广图文全流程。用法见 <a href="scripts/README.html">scripts/README.md</a>。REST 地址与字段见 <a href="references/api-guide.html">API 指南</a>。</p>
+<h2 id="7-安全说明">7. 安全说明</h2>
+<ul><li>请求只发往 <code>https://aimkt.zhichitech.com</code>；API Key 只放在 <code>Authorization</code> 请求头，不放 URL、Query 或请求体。</li><li>Key 明文无法找回，遗失只能在小程序重新生成。重新生成后所有客户端的旧 Key 立即失效，要同步更新。</li><li>不要在反向代理访问日志中记录 Authorization。</li><li>脚本和桥接程序不会把 Key 打印到 stdout/stderr。</li></ul>
+<h2 id="8-故障排查">8. 故障排查</h2>
+<div class="table-wrap"><table><thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead><tbody><tr><td>40101</td><td>Key 复制不完整或环境未生效</td><td>重新复制，重启客户端</td></tr><tr><td>40102</td><td>Key 已撤销</td><td>扫码进小程序重新创建并更新所有客户端</td></tr><tr><td>40201</td><td>Token 余额不足</td><td>小程序内充值后重试</td></tr><tr><td>42901</td><td>超过每分钟 60 次限流</td><td>等待下一分钟，不并发重试</td></tr><tr><td>50100</td><td>能力未开放</td><td>以 <code>get_capabilities</code> 结果为准，不要假设视频可用</td></tr><tr><td>连接超时</td><td>客户端配置缺少 <code>type</code> 或用了错误传输名</td><td>对照客户端配置片段；stdio 客户端改用桥接脚本</td></tr><tr><td>工具列表为空</td><td>Skill 与 MCP 是两件事</td><td>先按第 3 步配置 MCP，再装 Skill</td></tr><tr><td>图片生成后没有 URL</td><td>任务未完成或已失败</td><td>用 <code>ai_image_task_status</code> 查询；成功后再 <code>include_result=true</code></td></tr></tbody></table></div></article>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>

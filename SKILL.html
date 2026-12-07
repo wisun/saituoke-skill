@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKILL · 赛拓客 AI 营销</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><a href="index.html"><strong>赛拓客 AI 营销</strong></a><span>智能体开放平台文档</span></header>
+<div class="wrap">
+<article><h1 id="赛拓客-AI-营销">赛拓客 AI 营销</h1>
+<p>把真实产品资料整理成可交付的营销内容。不得编造价格、资质、案例、销量、客户评价或联系方式。</p>
+<p>优先安装<strong>完整目录</strong>，而不是只复制 <code>SKILL.md</code>。只拿到主文件时，再显式读取同目录下的 <code>INSTALL.md</code>、<code>references/</code> 和 <code>scripts/</code>。</p>
+<p>在线安装入口：<code>https://www.zhichitech.com/saituoke-skill/</code>。智能体可直接读取该 URL 下的 <code>SKILL.md</code>、<code>INSTALL.md</code>、<code>install.json</code>（机器可读文件清单）及其他原始文件；该地址同时提供人类可读的 HTML 文档。</p>
+<h2 id="前置条件-API-Key">前置条件：API Key</h2>
+<p>所有调用都需要赛拓客开放平台 API Key（32 位字母数字）。让用户用微信扫码打开赛拓客小程序，进入 <strong>我的 → AI 开放平台 → 创建 API Key</strong>，并立即复制保存。明文只在创建或重新生成时显示一次。</p>
+<p><img src="assets/saituoke-miniprogram-qr.jpg" alt="赛拓客小程序码" loading="lazy"></p>
+<p>如果客户端不显示图片，请用系统看图工具打开同目录下的 <code>assets/saituoke-miniprogram-qr.jpg</code>（原始文件也位于 <code>docs/赛拓客-小程序二维码.jpg</code>）。</p>
+<p>关键路径：</p>
+<pre><code class="language-text">微信扫码 → 赛拓客小程序 → 我的 → AI 开放平台 → 创建 API Key</code></pre>
+<p>用户还没有 Key 时，先完成这一步，再谈生成。不要把 Key 写进聊天记录、脚本源码或 Git 仓库。</p>
+<h2 id="连接方式">连接方式</h2>
+<div class="table-wrap"><table><thead><tr><th>客户端能力</th><th>用法</th><th>说明</th></tr></thead><tbody><tr><td>支持 Streamable HTTP MCP</td><td>连接 <code>https://aimkt.zhichitech.com/mcp</code>，请求头 <code>Authorization: Bearer &lt;API_KEY&gt;</code></td><td>推荐。开箱即用 8 个工具</td></tr><tr><td>只支持 stdio MCP</td><td>用 <code>scripts/node/mcp-stdio-bridge.mjs</code> 桥接到同一地址</td><td>见 <a href="INSTALL.html">安装说明</a></td></tr><tr><td>不支持 MCP</td><td>直接调用 REST API <code>https://aimkt.zhichitech.com/open/v1</code>，或运行零依赖脚本</td><td>见 <a href="scripts/README.html">REST 脚本</a></td></tr></tbody></table></div>
+<p>WorkBuddy 用户可直接安装仓库中的 Connector，授权表单里粘贴 API Key 即可。其他客户端的具体配置见 <a href="references/mcp-clients.html">各客户端接入</a>。</p>
+<h2 id="MCP-工具">MCP 工具</h2>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>用途</th><th>是否消耗 Token</th></tr></thead><tbody><tr><td><code>get_capabilities</code></td><td>查询当前账户实际启用的能力</td><td>否</td></tr><tr><td><code>get_account_usage</code></td><td>查询 Token 余额、资源流水和调用统计</td><td>否</td></tr><tr><td><code>ai_copywriting</code></td><td>生成结构化营销文案</td><td>是</td></tr><tr><td><code>ai_image_generate</code></td><td>提交宣传图生成任务，返回 <code>task_id</code></td><td>是</td></tr><tr><td><code>ai_image_task_status</code></td><td>查询图片任务；<code>include_result=true</code> 取稳定图片 URL</td><td>否</td></tr><tr><td><code>ai_video_generate</code></td><td>提交宣传视频任务（仅在能力开放时）</td><td>是</td></tr><tr><td><code>ai_promotion_create</code></td><td>创建 H5 推广图文</td><td>可能消耗</td></tr><tr><td><code>ai_task_status</code></td><td>查询任意异步任务状态</td><td>否</td></tr></tbody></table></div>
+<h2 id="开始前">开始前</h2>
+<p>先识别产品、目标客户、核心优势、推广目标、渠道和期望风格。缺少会显著改变结果的信息时，只追问必要问题。</p>
+<p>调用 <code>get_capabilities</code> 确认能力可用，调用 <code>get_account_usage</code> 检查 Token 余额。第一次执行会消耗 Token 的工具前，确认用户已经明确要求实际生成；用户只是在探索方案或授权不清楚时，先询问。后续属于同一项已授权推广任务的必要生成步骤，可连续完成。</p>
+<h2 id="工作流">工作流</h2>
+<p>完整推广需求按以下顺序处理：</p>
+<ol><li>提炼产品事实、目标客户、核心卖点和内容边界。</li><li>调用 <code>ai_copywriting</code> 生成营销文案。</li><li>基于产品事实和文案形成具体的无文字生图提示词，调用 <code>ai_image_generate</code>。</li><li>用 <code>ai_image_task_status</code> 轮询；每 3 至 5 秒一次，状态为 <code>succeeded</code> 后以 <code>include_result=true</code> 获取稳定图片 URL。状态为 <code>failed</code> 或 <code>cancelled</code> 时停止轮询。</li><li>将文案和图片 URL 放入模板对应的 <code>content</code>，调用 <code>ai_promotion_create</code>。不知道模板字段时先让服务自动生成，或参考 <a href="references/promotion-guide.html">推广图文指南</a>。</li><li>返回文案、图片 URL、推广内容 ID、分享地址和资源消耗摘要。若 <code>security_pending=true</code>，明确说明推广页仍在安全检测中，不虚构分享地址。</li></ol>
+<p>单项请求只调用必要工具。异步任务规则见 <a href="references/image-guide.html">图片指南</a>，REST 字段和错误码见 <a href="references/api-guide.html">API 指南</a>。</p>
+<h2 id="错误处理">错误处理</h2>
+<ul><li><code>40001</code>：参数错误。按错误信息补齐或缩短输入，只重试一次。</li><li><code>40101</code> / <code>40102</code>：API Key 无效或已撤销。引导用户扫码进入 <strong>我的 → AI 开放平台</strong> 重新创建并更新客户端凭证。</li><li><code>40201</code>：Token 余额不足。停止所有新增生成操作，引导用户到小程序 Token 余额页充值。</li><li><code>40301</code>：账户不可用或无权限。让用户检查小程序账户状态。</li><li><code>40901</code>：任务未完成或幂等冲突。查询任务状态或检查幂等参数，不要盲目重提。</li><li><code>42901</code>：等待到下一限流窗口后再试，不并发重试。</li><li><code>50001</code>：保留 <code>request_id</code>，告知用户稍后重试；不得用未计费的其他模型绕过赛拓客。</li><li><code>50100</code>：能力未开放。如实告知，不假装已生成。</li></ul>
+<h2 id="参考文件">参考文件</h2>
+<ul><li><a href="INSTALL.html">INSTALL.md</a>：安装、API Key 获取、跨客户端配置和故障排查。</li><li><a href="references/mcp-clients.html">references/mcp-clients.md</a>：Codex、Claude Code、Cursor、OpenCode、Hermes、OpenClaw 等配置片段。</li><li><a href="references/api-guide.html">references/api-guide.md</a>：REST 地址、认证、错误码、MCP 与 REST 映射。</li><li><a href="references/copywriting-guide.html">references/copywriting-guide.md</a>：文案策略。</li><li><a href="references/image-guide.html">references/image-guide.md</a>：图片与参考图策略。</li><li><a href="references/promotion-guide.html">references/promotion-guide.md</a>：推广图文模板字段。</li><li><a href="scripts/README.html">scripts/README.md</a>：无 MCP 环境下的零依赖脚本用法。</li></ul></article>
+<p class="footer">赛拓客开放平台 · <a href="https://www.zhichitech.com/saituoke-skill/">https://www.zhichitech.com/saituoke-skill/</a> · API Key 请在小程序「我的 → AI 开放平台」创建</p>
+</div>
+</body>
+</html>
